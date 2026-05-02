@@ -1,0 +1,853 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Globe, 
+  Linkedin, 
+  Mail, 
+  Phone,
+  Sparkles,
+  Loader2,
+  Send,
+  Cloud,
+  Server,
+  Lightbulb,
+  Briefcase,
+  FileText,
+  ExternalLink,
+  BookOpen,
+  Users,
+  Award,
+  Heart,
+  Quote,
+  Headphones,
+  Zap,
+  Layers,
+  Activity,
+  ArrowRight,
+  ChevronRight
+} from 'lucide-react';
+
+// --- DATA ---
+const experienceData = [
+  {
+    role: "Head Product Manager - Google Cloud & Services",
+    company: "Liquid Intelligent Technologies",
+    period: "Jan 2023 - Present",
+    details: "Architected a 5 year business plan to execute $100m. Defined product market fit across key territories. Implemented solutions for governments based on Google Cloud's data and AI services. Support a team of 3 direct reports.",
+    icon: <Cloud className="w-8 h-8 text-[#52898a] group-hover:text-white transition-colors duration-300" />
+  },
+  {
+    role: "Senior Product Manager - Microsoft Managed Services",
+    company: "Liquid Intelligent Technologies",
+    period: "Dec 2020 - Dec 2022",
+    details: "Grew Azure services revenue from $0 to $4mn ARR using MEDDPICC. Orchestrated 6 private co-sell Azure marketplace offers with +$0.5m revenue. Achieved Microsoft Teams & Networking Advance specialisation.",
+    icon: <Server className="w-8 h-8 text-[#52898a] group-hover:text-white transition-colors duration-300" />
+  },
+  {
+    role: "Product Manager - IoT",
+    company: "Liquid Intelligent Technologies",
+    period: "Jan 2020 - Nov 2020",
+    details: "Generated +$1 million in revenue selling and delivering 20+ IoT solutions to enterprise customers. Led the technical implementation of IoT solutions (Hardware & Software).",
+    icon: <Lightbulb className="w-8 h-8 text-[#52898a] group-hover:text-white transition-colors duration-300" />
+  }
+];
+
+const statsData = [
+  { value: "9+", label: "Years Experience" },
+  { value: "$500M+", label: "Revenue Impact" },
+  { value: "50+", label: "Enterprise Partners" },
+  { value: "200+", label: "Mentees Guided" }
+];
+
+const valuePropsData = [
+  "High Impact Revenue Generation", "Strategic Account Execution", 
+  "Thought Leadership & Growth Mindset", "Servant Leadership", 
+  "Technical credibility", "Ecosystem Orchestration", 
+  "Trusted Advisor", "Commercial Acumen"
+];
+
+const rolesOfInterestData = [
+  "Cloud & AI solution specialist", "Strategic Cloud advisor", "Partner Success Manager"
+];
+
+const educationData = [
+  { degree: "WBS Global Online MBA", institution: "Warwick Business School", period: "Planned (2025-2028)" },
+  { degree: "Masters in Engineering (First Class)", institution: "University of Johannesburg", period: "Dec 2018 - Dec 2019", details: "Low Power Wide Area Network IoT fire detection system for informal settlements." },
+  { degree: "Bachelor of Engineering (First class)", institution: "University of Johannesburg", period: "Jan 2015 - Dec 2018", details: "78% for electrical and electronic engineering with Distinctions for 90% of modules." }
+];
+
+const awardsData = [
+  { title: "Liquid Digital Challenge Winner", detail: "Placed 1st among 5,000 entrants." },
+  { title: "IEEE Young Publisher Finalist", detail: "Most Promising Young publisher in SA." },
+  { title: "Real Change Leadership", detail: "Leadership Expedition to Silicon Valley." },
+  { title: "Top Achiever Award", detail: "University of Cape Town (UCT) courses." }
+];
+
+const certificationsData = [
+  { category: "Microsoft", certs: ["Azure DevOps (AZ-400)", "Platform Expert (PL-600)", "Azure Administrator (AZ-104)", "Azure Fundamentals (AZ-900)"] },
+  { category: "Google Cloud", certs: ["Cloud Digital Leader", "Gen AI Leader", "Associate Cloud Engineer"] },
+  { category: "Executive Education", certs: ["Stanford: D&I, Storytelling, Coaching", "Warwick: Global Online MBA", "GIBS: Strategic Leadership", "UCT: Product Mgmt, Business Dev"] }
+];
+
+const communityData = [
+  { role: "Course Facilitator", desc: "Think2Thrive (2025 - present)" },
+  { role: "Head Tutor & External Examiner", desc: "University of Johannesburg (2018 - present)" },
+  { role: "Executive Member", desc: "IoT Council of South Africa (2020-2021)" },
+  { role: "Member", desc: "Google Cloud product community (2022 - present)" }
+];
+
+const mentorshipData = [
+  { role: "Mentor", name: "Kree Govender", desc: "Microsoft SMB Area lead Canada", quote: "Prasheen comes with my highest and most wholehearted recommendation... he's not just going places; he's building the road as he goes." },
+  { role: "Mentee", name: "Nkosiphendule Mdingi", desc: "Google Cloud architect", quote: "Prasheen excels at solution storytelling; he simplifies complex Cloud concepts into clear, compelling business cases..." }
+];
+
+// --- REUSABLE POLAROID COMPONENT ---
+const Polaroid = ({ children, rotation = "rotate-0", className = "" }) => (
+  <div className={`group bg-white p-3 pb-10 shadow-lg hover:shadow-[0_20px_50px_rgba(82,137,138,0.15)] transition-all duration-500 transform ${rotation} hover:rotate-0 hover:scale-[1.03] hover:-translate-y-3 border border-gray-100 rounded-sm relative z-0 hover:z-10 cursor-default ${className}`}>
+    {children}
+  </div>
+);
+
+// --- ANIMATION WRAPPER COMPONENT ---
+const Reveal = ({ children, delay = 0, className = "" }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+};
+
+// --- ADVANCED VALUE PROPOSITION COMPONENT ---
+const AdvancedValueProposition = () => {
+  const cx = 200;
+  const cy = 200;
+  const r = 130;
+  const angles = [
+    -Math.PI / 2,         // Top
+    -Math.PI / 6,         // Top Right
+    Math.PI / 6,          // Bottom Right
+    Math.PI / 2,          // Bottom
+    5 * Math.PI / 6,      // Bottom Left
+    -5 * Math.PI / 6      // Top Left
+  ];
+  
+  const scores = [9.5, 8.5, 9.5, 9, 9, 8.5]; 
+  
+  const labels = [
+    { text: "High Impact Revenue Generation", x: cx, y: cy - r - 20, align: "middle" },
+    { text: "Ecosystem Orchestration", x: cx + r + 50, y: cy - r/2, align: "middle" },
+    { text: "Trusted Advisor", x: cx + r + 40, y: cy + r/2 + 10, align: "start" },
+    { text: "Servant Leadership", x: cx, y: cy + r + 30, align: "middle" },
+    { text: "Thought Leadership & Growth Mindset", x: cx - r - 50, y: cy + r/2 + 10, align: "middle" },
+    { text: "Strategic Account Execution", x: cx - r - 50, y: cy - r/2, align: "middle" }
+  ];
+
+  const getPath = (values) => values.map((val, i) => `${cx + (val / 10) * r * Math.cos(angles[i])},${cy + (val / 10) * r * Math.sin(angles[i])}`).join(' ');
+  const dataPath = getPath(scores);
+  const gridLevels = [2, 4, 6, 8, 10].map(val => getPath(Array(6).fill(val)));
+
+  return (
+    <section className="py-24 bg-[#f6eceb] px-6 overflow-hidden relative group/section">
+      <div className="max-w-7xl mx-auto">
+        <Reveal>
+          <h2 className="font-cursive text-6xl text-[#52898a] mb-16 text-center drop-shadow-sm hover:scale-105 transition-transform duration-500 cursor-default">
+            Value Proposition
+          </h2>
+        </Reveal>
+        
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-16 xl:gap-8">
+          
+          {/* RADAR CHART */}
+          <Reveal delay={200} className="w-full xl:w-1/2 flex justify-center relative">
+             <div className="relative w-[360px] h-[360px] sm:w-[450px] sm:h-[450px] group/radar cursor-pointer hover:scale-105 transition-transform duration-500">
+               <svg viewBox="0 0 400 400" className="w-full h-full overflow-visible drop-shadow-md group-hover/radar:drop-shadow-2xl transition-all duration-500">
+                 {gridLevels.map((d, i) => (
+                   <polygon key={i} points={d} fill="none" stroke="#52898a" strokeWidth="1" strokeDasharray="4 4" className="opacity-30 group-hover/radar:opacity-50 transition-opacity" />
+                 ))}
+                 
+                 {angles.map((angle, i) => (
+                   <line key={i} x1={cx} y1={cy} x2={cx + r * Math.cos(angle)} y2={cy + r * Math.sin(angle)} stroke="#52898a" strokeWidth="1" className="opacity-30 group-hover/radar:opacity-50 transition-opacity" />
+                 ))}
+                 
+                 <polygon 
+                   points={dataPath} 
+                   fill="#52898a" 
+                   stroke="#2f3e3e" 
+                   strokeWidth="3.5" 
+                   className="animate-radar origin-center transition-all duration-500 group-hover/radar:fill-opacity-50 group-hover/radar:stroke-[#52898a] group-hover/radar:stroke-[5px]"
+                 />
+                 
+                 {labels.map((lbl, i) => {
+                   const words = lbl.text.split(' ');
+                   const isMulti = words.length > 2;
+                   return (
+                     <text key={i} x={lbl.x} y={lbl.y} textAnchor={lbl.align} className="font-google-sans-medium text-[11px] sm:text-[13px] fill-[#2f3e3e] font-bold transition-transform duration-300">
+                       {isMulti ? (
+                         <>
+                           <tspan x={lbl.x} dy="-0.6em">{words.slice(0, Math.ceil(words.length/2)).join(' ')}</tspan>
+                           <tspan x={lbl.x} dy="1.2em">{words.slice(Math.ceil(words.length/2)).join(' ')}</tspan>
+                         </>
+                       ) : lbl.text}
+                     </text>
+                   );
+                 })}
+               </svg>
+             </div>
+             
+             <div className="absolute top-1/2 right-[-2rem] translate-x-1/2 -translate-y-1/2 hidden xl:flex items-center text-[#52898a] opacity-60 group-hover/section:opacity-100 group-hover/section:translate-x-6 transition-all duration-500">
+               <ArrowRight className="w-14 h-14 animate-pulse" />
+             </div>
+          </Reveal>
+
+          {/* VENN DIAGRAM */}
+          <Reveal delay={400} className="w-full xl:w-1/2 flex justify-center">
+            <div className="relative w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] font-calibri">
+              
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-52 h-52 sm:w-72 sm:h-72 rounded-full bg-[#6ab3b5] mix-blend-multiply flex flex-col items-center justify-start pt-8 sm:pt-12 px-6 text-white text-center hover:scale-110 hover:z-50 hover:shadow-2xl hover:mix-blend-normal cursor-pointer transition-all duration-500 shadow-xl z-10 group">
+                <h4 className="font-calibri font-bold text-[22px] sm:text-3xl mb-2 sm:mb-4 leading-tight drop-shadow-md group-hover:scale-110 transition-transform">Technical<br/>credibility</h4>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">Masters in Engineering</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">Technical certifications</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold opacity-90">Solution Implementation</p>
+              </div>
+
+              <div className="absolute bottom-0 left-0 w-52 h-52 sm:w-72 sm:h-72 rounded-full bg-[#3f8c8e] mix-blend-multiply flex flex-col items-center justify-end pb-12 sm:pb-16 pl-6 sm:pl-10 pr-6 text-white text-center hover:scale-110 hover:z-50 hover:shadow-2xl hover:mix-blend-normal cursor-pointer transition-all duration-500 shadow-xl z-20 group">
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">Strategic Account execution</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">High Impact revenue</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-3 sm:mb-5 opacity-90">Sales Methodology (MEDDPICC)</p>
+                <h4 className="font-calibri font-bold text-[22px] sm:text-3xl leading-tight drop-shadow-md group-hover:scale-110 transition-transform">Commercial<br/>Acumen</h4>
+              </div>
+
+              <div className="absolute bottom-0 right-0 w-52 h-52 sm:w-72 sm:h-72 rounded-full bg-[#57a6a8] mix-blend-multiply flex flex-col items-center justify-end pb-12 sm:pb-16 pr-6 sm:pr-10 pl-6 text-white text-center hover:scale-110 hover:z-50 hover:shadow-2xl hover:mix-blend-normal cursor-pointer transition-all duration-500 shadow-xl z-30 group">
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">Mentoring & Development</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-1 opacity-90">Thought leader</p>
+                <p className="text-[11px] sm:text-[13px] font-semibold mb-3 sm:mb-5 opacity-90">Think2Thrive course facilitator</p>
+                <h4 className="font-calibri font-bold text-[22px] sm:text-3xl leading-tight drop-shadow-md group-hover:scale-110 transition-transform">Leadership</h4>
+              </div>
+
+              <div className="absolute top-[52%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-center z-40 pointer-events-none drop-shadow-xl hover:scale-110 transition-transform duration-500">
+                <h3 className="font-google-sans-medium text-[26px] sm:text-[38px] font-bold leading-[1.1] tracking-wide">
+                  TRUSTED<br/>ADVISOR
+                </h3>
+              </div>
+            </div>
+          </Reveal>
+
+        </div>
+
+        <Reveal delay={600} className="mt-20 sm:mt-32 text-center">
+          <h3 className="font-calibri text-2xl font-bold text-[#2f3e3e] mb-6">Roles of Interest</h3>
+          <div className="flex flex-wrap justify-center gap-4">
+            {rolesOfInterestData.map((role, i) => (
+              <span key={i} className="bg-white border-2 border-[#52898a] text-[#52898a] px-6 py-2.5 rounded-full font-calibri font-bold text-[15px] shadow-sm hover:bg-[#52898a] hover:text-white hover:scale-105 hover:shadow-md transition-all cursor-pointer active:scale-95">
+                {role}
+              </span>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+};
+
+// --- AI COMPONENTS ---
+const PrasheenAIAssistant = () => {
+  const [question, setQuestion] = useState("");
+  const [response, setResponse] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleAskAI = async () => {
+    if (!question.trim()) return;
+    setIsGenerating(true);
+    setError("");
+    setResponse("");
+    const apiKey = ""; 
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const systemInstruction = `You are an AI representation of Prasheen Dehda. Speak warmly, empathetically, and professionally in the first person. Keep answers concise.`;
+    const payload = { contents: [{ parts: [{ text: question }] }], systemInstruction: { parts: [{ text: systemInstruction }] } };
+
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      setResponse(data.candidates?.[0]?.content?.parts?.[0]?.text || "Unexpected response. Please try again.");
+    } catch (err) {
+      setError("Failed to connect to the AI. Ensure API key is configured.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="py-20 px-6 md:px-12 xl:px-24 bg-[#f6eceb]">
+      <Reveal className="max-w-5xl mx-auto flex flex-col md:flex-row gap-12 items-center bg-white p-8 md:p-12 rounded-[2rem] shadow-lg hover:shadow-2xl transition-shadow duration-500 border border-gray-100">
+        <div className="md:w-5/12">
+          <h2 className="font-cursive text-5xl md:text-6xl text-[#52898a] mb-4 flex items-center gap-3 drop-shadow-sm hover:scale-[1.02] origin-left transition-transform">
+            Ask AI Prasheen <Sparkles className="w-8 h-8 text-[#52898a] animate-pulse" />
+          </h2>
+          <p className="font-calibri text-[#2f3e3e] text-lg mb-8">
+            Interact with my digital twin. Ask me about cloud strategy, enterprise sales, or my leadership philosophy.
+          </p>
+          <div className="flex flex-col gap-3">
+            {["How do you use MEDDPICC?", "What is your D&I philosophy?", "Explain your Google Cloud strategy"].map((prompt, i) => (
+              <button 
+                key={i}
+                onClick={() => setQuestion(prompt)}
+                className="text-left py-2 px-4 rounded-full border border-[#52898a]/30 hover:border-[#52898a] hover:bg-[#52898a] hover:text-white hover:scale-105 hover:shadow-md active:scale-95 transition-all text-sm text-[#52898a] font-calibri font-bold flex justify-between items-center group"
+              >
+                {prompt} <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        <div className="md:w-7/12 w-full flex flex-col gap-6">
+          <div className="relative bg-[#f6eceb] p-2 rounded-3xl shadow-inner border border-gray-200 flex items-center focus-within:ring-2 focus-within:ring-[#52898a]/50 transition-shadow">
+            <input
+              type="text"
+              className="w-full bg-transparent border-none text-lg py-3 px-4 focus:outline-none font-calibri text-[#2f3e3e] placeholder-gray-500"
+              placeholder="Type your question here..."
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              disabled={isGenerating}
+            />
+            <button
+              onClick={handleAskAI}
+              disabled={isGenerating || !question.trim()}
+              className="w-12 h-12 bg-[#52898a] rounded-full flex items-center justify-center text-white hover:scale-110 hover:shadow-lg active:scale-95 hover:ring-4 hover:ring-[#52898a]/30 transition-all disabled:opacity-50 disabled:hover:scale-100 shrink-0 mr-1 shadow-md"
+            >
+              {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 ml-1" />}
+            </button>
+          </div>
+
+          {error && <p className="text-red-500 mt-2 font-calibri font-bold px-4 animate-in fade-in">{error}</p>}
+          
+          {response && (
+            <div className="mt-4 bg-white border border-gray-100 shadow-xl rounded-2xl p-6 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="flex items-center gap-3 mb-4 border-b border-gray-100 pb-3">
+                <div className="w-8 h-8 bg-[#52898a] rounded-full flex items-center justify-center font-bold text-white font-calibri text-xs shadow-inner">AI</div>
+                <span className="font-bold font-calibri text-[#52898a]">Response</span>
+              </div>
+              <p className="text-[#2f3e3e] font-calibri leading-relaxed whitespace-pre-wrap">{response}</p>
+            </div>
+          )}
+        </div>
+      </Reveal>
+    </div>
+  );
+};
+
+const RecruiterMode = () => {
+  const [jd, setJd] = useState("");
+  const [analysis, setAnalysis] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleAnalyze = async () => {
+    if (!jd.trim()) return;
+    setIsGenerating(true);
+    setAnalysis("");
+    const apiKey = ""; 
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const systemInstruction = `You are a career strategist AI assisting recruiters on Prasheen Dehda's portfolio website. Task: Analyze the Job Description (JD) and write a punchy, enthusiastic 3-bullet summary of why Prasheen is an excellent fit, mapping his past achievements to the JD. Then draft a short outreach email. Format with markdown.`;
+    const payload = { contents: [{ parts: [{ text: jd }] }], systemInstruction: { parts: [{ text: systemInstruction }] } };
+
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      setAnalysis(data.candidates?.[0]?.content?.parts?.[0]?.text || "Analysis failed.");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="py-24 px-6 md:px-12 xl:px-24 bg-[#52898a] text-white overflow-hidden">
+      <Reveal className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+        <div className="lg:w-5/12">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/40 text-sm font-bold font-calibri mb-6 bg-white/10 hover:bg-white/20 transition-colors cursor-default">
+            <Briefcase className="w-4 h-4" /> Recruiter Toolkit
+          </div>
+          <h2 className="font-cursive text-5xl md:text-7xl mb-6 leading-[0.9] drop-shadow-md hover:scale-[1.02] origin-left transition-transform">
+            Job Fit Analyzer
+          </h2>
+          <p className="font-calibri text-lg text-white/90 leading-relaxed mb-8">
+            Paste a job description below. My AI agent will cross-reference my background with your requirements and draft a custom outreach pitch.
+          </p>
+        </div>
+
+        <div className="lg:w-7/12 w-full group/card perspective-1000">
+           <div className="bg-white p-3 pb-10 shadow-2xl hover:shadow-[0_30px_60px_rgba(0,0,0,0.3)] transition-all duration-500 transform rotate-2 group-hover/card:rotate-0 group-hover/card:scale-[1.03] group-hover/card:-translate-y-3 border border-gray-100 rounded-sm">
+              <div className="bg-[#f6eceb] rounded-xl p-4 md:p-6 border border-gray-200">
+                <label className="block text-sm font-bold text-[#52898a] font-calibri mb-3">
+                  Paste Job Description
+                </label>
+                <textarea
+                  rows={4}
+                  className="w-full bg-white border border-[#52898a]/30 rounded-xl p-4 text-[#2f3e3e] focus:outline-none focus:border-[#52898a] focus:ring-2 focus:ring-[#52898a]/30 transition-all resize-none font-calibri shadow-inner"
+                  placeholder="e.g., Seeking a Director of Cloud Sales..."
+                  value={jd}
+                  onChange={(e) => setJd(e.target.value)}
+                  disabled={isGenerating}
+                />
+                <button
+                  onClick={handleAnalyze}
+                  disabled={isGenerating || !jd.trim()}
+                  className="mt-4 w-full py-3 bg-[#52898a] text-white rounded-full font-bold font-calibri hover:bg-[#3f6d6e] hover:shadow-lg hover:scale-[1.02] active:scale-95 hover:ring-4 hover:ring-[#3f6d6e]/40 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-md"
+                >
+                  {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Activity className="w-5 h-5" />}
+                  {isGenerating ? "Analyzing Match..." : "Generate Pitch & Email"}
+                </button>
+              </div>
+           </div>
+        </div>
+      </Reveal>
+
+      {analysis && (
+        <Reveal delay={200} className="mt-16 max-w-4xl mx-auto bg-white text-[#2f3e3e] p-8 md:p-12 rounded-[2rem] shadow-2xl font-calibri hover:scale-[1.01] transition-transform">
+          <h3 className="text-2xl font-bold mb-6 flex items-center gap-3 text-[#52898a]">
+            <Sparkles className="w-6 h-6 animate-pulse" /> Analysis Complete
+          </h3>
+          <div className="prose prose-lg max-w-none prose-headings:text-[#52898a] prose-headings:font-bold prose-p:font-calibri prose-li:font-calibri">
+             {analysis.split('\n').map((line, i) => {
+                if (line.startsWith('###')) return <h4 key={i} className="text-xl mt-6 mb-3 font-bold">{line.replace('###', '')}</h4>;
+                if (line.startsWith('**')) return <p key={i} className="mt-4 text-[#2f3e3e] font-bold">{line.replace(/\*\*/g, '')}</p>;
+                if (line.startsWith('-')) return <li key={i} className="mb-2 flex gap-2"><span className="text-[#52898a] mt-1">•</span> <span>{line.replace('-', '').replace(/\*\*/g, '')}</span></li>;
+                if (line.trim() === '') return <br key={i} />;
+                return <p key={i} className="mb-2">{line.replace(/\*\*/g, '')}</p>;
+              })}
+          </div>
+        </Reveal>
+      )}
+    </div>
+  );
+};
+
+const CloudStrategyArchitect = () => {
+  const [challenge, setChallenge] = useState("");
+  const [strategy, setStrategy] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!challenge.trim()) return;
+    setIsGenerating(true);
+    setStrategy("");
+    const apiKey = ""; 
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const systemInstruction = `You are acting as Prasheen Dehda, a Cloud & AI Solution Sales Leader. The user will provide a business bottleneck or technical challenge they are facing. Your task is to propose a high-level, 3-step Cloud & AI transformation strategy utilizing Microsoft Azure or Google Cloud to solve their specific problem. Keep it punchy, executive-friendly, and format it with clear markdown bullet points. Emphasize business value and ROI.`;
+    const payload = { contents: [{ parts: [{ text: challenge }] }], systemInstruction: { parts: [{ text: systemInstruction }] } };
+
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      setStrategy(data.candidates?.[0]?.content?.parts?.[0]?.text || "Strategy generation failed. Please try again.");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="py-24 px-6 md:px-12 xl:px-24 bg-white text-[#2f3e3e]">
+      <Reveal className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+        <div className="lg:w-5/12">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#52898a]/40 text-sm font-bold font-calibri mb-6 bg-[#f6eceb] text-[#52898a] hover:bg-[#52898a]/10 transition-colors cursor-default">
+            <Zap className="w-4 h-4" /> Client Toolkit
+          </div>
+          <h2 className="font-cursive text-5xl md:text-7xl mb-6 leading-[0.9] text-[#52898a] drop-shadow-sm hover:scale-[1.02] origin-left transition-transform">
+            Strategy Architect
+          </h2>
+          <p className="font-calibri text-lg text-[#506060] leading-relaxed mb-8">
+            Experiencing a business bottleneck? Describe your challenge below, and my AI counterpart will draft a custom, 3-step Cloud & AI roadmap leveraging GCP or Azure to accelerate your transformation.
+          </p>
+        </div>
+
+        <div className="lg:w-7/12 w-full group/card perspective-1000">
+           <div className="bg-white p-3 pb-10 shadow-xl hover:shadow-2xl transition-all duration-500 transform -rotate-1 group-hover/card:rotate-0 group-hover/card:scale-[1.03] group-hover/card:-translate-y-3 border border-gray-100 rounded-sm">
+              <div className="bg-[#f6eceb] rounded-xl p-4 md:p-6 border border-gray-200">
+                <label className="block text-sm font-bold text-[#52898a] font-calibri mb-3">
+                  Define Business Challenge
+                </label>
+                <textarea
+                  rows={4}
+                  className="w-full bg-white border border-[#52898a]/30 rounded-xl p-4 text-[#2f3e3e] focus:outline-none focus:border-[#52898a] focus:ring-2 focus:ring-[#52898a]/30 transition-all resize-none font-calibri shadow-inner"
+                  placeholder="e.g., 'We have siloed customer data across 5 regional offices...'"
+                  value={challenge}
+                  onChange={(e) => setChallenge(e.target.value)}
+                  disabled={isGenerating}
+                />
+                <button
+                  onClick={handleGenerate}
+                  disabled={isGenerating || !challenge.trim()}
+                  className="mt-4 w-full py-3 bg-[#52898a] text-white rounded-full font-bold font-calibri hover:bg-[#3f6d6e] hover:shadow-lg hover:scale-[1.02] active:scale-95 hover:ring-4 hover:ring-[#3f6d6e]/40 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-md"
+                >
+                  {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Layers className="w-5 h-5" />}
+                  {isGenerating ? "Architecting..." : "Draft Roadmap"}
+                </button>
+              </div>
+           </div>
+        </div>
+      </Reveal>
+
+      {strategy && (
+        <Reveal delay={200} className="mt-16 max-w-4xl mx-auto bg-[#f6eceb] text-[#2f3e3e] p-8 md:p-12 rounded-[2rem] shadow-lg hover:shadow-xl border border-gray-200 font-calibri hover:scale-[1.01] transition-all">
+          <h3 className="text-2xl font-bold mb-6 flex items-center gap-3 text-[#52898a]">
+            <Sparkles className="w-6 h-6 animate-pulse" /> Proposed Roadmap
+          </h3>
+          <div className="prose prose-lg max-w-none prose-headings:text-[#52898a] prose-headings:font-bold prose-p:font-calibri prose-li:font-calibri">
+             {strategy.split('\n').map((line, i) => {
+                if (line.startsWith('###')) return <h4 key={i} className="text-xl mt-6 mb-3 font-bold">{line.replace('###', '')}</h4>;
+                if (line.startsWith('**')) return <p key={i} className="mt-4 text-[#2f3e3e] font-bold">{line.replace(/\*\*/g, '')}</p>;
+                if (line.startsWith('-')) return <li key={i} className="mb-2 flex gap-2"><span className="text-[#52898a] mt-1">•</span> <span>{line.replace('-', '').replace(/\*\*/g, '')}</span></li>;
+                if (line.trim() === '') return <br key={i} />;
+                return <p key={i} className="mb-2">{line.replace(/\*\*/g, '')}</p>;
+              })}
+          </div>
+        </Reveal>
+      )}
+    </div>
+  );
+};
+
+// --- MAIN APP ---
+export default function App() {
+  return (
+    <div className="bg-[#f6eceb] min-h-screen text-[#2f3e3e] selection:bg-[#52898a] selection:text-white font-calibri overflow-x-hidden">
+      
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
+        .font-cursive { font-family: 'Caveat', cursive; }
+        .font-calibri { font-family: 'Calibri', 'Segoe UI', sans-serif; }
+        .font-google-sans-medium { font-family: 'Google Sans', 'Product Sans', 'Segoe UI', sans-serif; font-weight: 500; }
+        
+        html { scroll-behavior: smooth; }
+
+        @keyframes draw-polygon {
+          0% { stroke-dasharray: 2000; stroke-dashoffset: 2000; fill-opacity: 0; }
+          100% { stroke-dasharray: 2000; stroke-dashoffset: 0; fill-opacity: 0.25; }
+        }
+        .animate-radar {
+          animation: draw-polygon 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation-delay: 0.5s;
+          fill-opacity: 0;
+        }
+
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(var(--tw-rotate, 0deg)); }
+          50% { transform: translateY(-15px) rotate(var(--tw-rotate, 0deg)); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 7s ease-in-out infinite; animation-delay: 2s; }
+      `}} />
+
+      {/* HEADER */}
+      <nav className="bg-[#52898a] text-white py-4 px-6 md:px-12 flex justify-between items-center font-calibri font-bold sticky top-0 z-50 shadow-md">
+        <div className="flex flex-col cursor-pointer group" onClick={() => window.scrollTo(0,0)}>
+          <span className="text-sm tracking-wide group-hover:tracking-widest transition-all duration-300">Prasheen</span>
+          <span className="text-xs opacity-80 group-hover:opacity-100 transition-opacity">Dehda</span>
+        </div>
+        <div className="hidden md:flex gap-8 text-sm">
+          <a href="#about" className="relative after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal-200 after:transition-all after:duration-300 hover:after:w-full hover:text-teal-200 transition-colors pb-1">• About Me</a>
+          <a href="#experience" className="relative after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal-200 after:transition-all after:duration-300 hover:after:w-full hover:text-teal-200 transition-colors pb-1">Experience</a>
+          <a href="#education" className="relative after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-teal-200 after:transition-all after:duration-300 hover:after:w-full hover:text-teal-200 transition-colors pb-1">Education & Leadership</a>
+        </div>
+        <a href="#contact" className="hover:text-teal-900 text-sm transition-all duration-300 border-2 border-white/30 px-5 py-2 rounded-full hover:bg-white hover:scale-105 active:scale-95 shadow-sm">Let's Connect</a>
+      </nav>
+
+      {/* HERO SECTION */}
+      <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 py-20 overflow-hidden bg-[#f6eceb]">
+        
+        <div className="absolute left-[-2rem] md:left-[10%] top-[20%] w-48 md:w-64 hidden sm:block z-10 animate-float" style={{ '--tw-rotate': '-6deg' }}>
+          <Polaroid className="!transform-none">
+            <div className="grid grid-cols-2 gap-2 bg-gray-50 p-4 h-48 md:h-64 object-cover group-hover:scale-105 transition-transform duration-500">
+               <div className="bg-[#f25022] rounded-sm shadow-inner group-hover:rotate-3 transition-transform"></div>
+               <div className="bg-[#7fba00] rounded-sm shadow-inner group-hover:-rotate-3 transition-transform"></div>
+               <div className="bg-[#00a4ef] rounded-sm shadow-inner group-hover:scale-110 transition-transform"></div>
+               <div className="bg-[#ffb900] rounded-sm shadow-inner group-hover:rotate-6 transition-transform"></div>
+            </div>
+          </Polaroid>
+        </div>
+
+        <div className="absolute right-[-2rem] md:right-[10%] bottom-[10%] w-48 md:w-64 hidden sm:block z-10 animate-float-delayed" style={{ '--tw-rotate': '6deg' }}>
+          <Polaroid className="!transform-none">
+            <div className="bg-gradient-to-br from-[#4285f4] via-[#34a853] to-[#ea4335] h-48 md:h-64 object-cover flex items-center justify-center group-hover:scale-105 transition-transform duration-500 overflow-hidden relative">
+               <Cloud className="w-20 h-20 text-white drop-shadow-md relative z-10 group-hover:scale-125 transition-transform duration-500" />
+               <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            </div>
+          </Polaroid>
+        </div>
+
+        <Reveal className="text-center relative z-20 max-w-2xl mx-auto flex flex-col items-center mt-12">
+          <h1 className="font-cursive text-7xl md:text-8xl lg:text-9xl text-[#52898a] mb-6 drop-shadow-sm leading-tight px-4 hover:scale-[1.02] transition-transform duration-500 cursor-default">
+            Prasheen Dehda
+          </h1>
+          <p className="font-calibri text-[#2f3e3e] text-lg md:text-xl mb-10 leading-relaxed px-4">
+            Helping organizations prosper in the digital era through Cloud & AI transformation, guided by inclusive leadership.
+          </p>
+          
+          <div className="flex flex-wrap justify-center gap-4 font-calibri font-bold">
+            <a href="#experience" className="bg-[#52898a] text-white px-8 py-3.5 rounded-full hover:bg-[#3f6d6e] hover:shadow-lg hover:-translate-y-1 hover:ring-4 hover:ring-[#52898a]/30 active:scale-95 transition-all shadow-md">
+              Explore
+            </a>
+            <a href="#contact" className="bg-white border-2 border-[#52898a] text-[#52898a] px-8 py-3.5 rounded-full hover:bg-[#52898a]/5 hover:shadow-lg hover:-translate-y-1 active:scale-95 transition-all shadow-sm">
+              Let's Connect
+            </a>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ABOUT & QUOTE */}
+      <section id="about" className="py-24 px-6 md:px-12 bg-white text-center">
+        <Reveal className="max-w-4xl mx-auto">
+          <Heart className="w-12 h-12 text-[#52898a] mx-auto mb-8 opacity-60 hover:scale-125 hover:text-red-400 transition-all duration-300 cursor-pointer" />
+          <h3 className="font-google-sans-medium text-4xl md:text-5xl text-[#52898a] leading-tight mb-8 drop-shadow-sm hover:scale-[1.02] transition-transform duration-500 cursor-default">
+            "Diversity is being invited to the party, Inclusion is being asked to dance."
+          </h3>
+          <p className="font-calibri text-lg text-[#506060] leading-relaxed mb-12 hover:text-[#2f3e3e] transition-colors duration-300 cursor-default">
+            This converges with my understanding that for organisations to prosper, individuals must be valued, have a sense of belonging, and be empowered to celebrate their differences. I am a results-driven solution sales leader with close to a decade of experience guiding corporate customers through their Cloud and AI journeys.
+          </p>
+          
+          <div className="inline-block bg-[#f6eceb] p-8 md:px-12 rounded-[2rem] text-left border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-500 group cursor-default">
+            <h4 className="font-calibri font-bold text-[#52898a] mb-6 text-center text-xl group-hover:scale-105 transition-transform duration-300">What Drives Me</h4>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-calibri text-[#506060] text-lg">
+              <li className="flex items-center gap-3 hover:text-[#52898a] transition-colors hover:translate-x-2 duration-300"><Sparkles className="w-5 h-5 text-[#52898a] group-hover:animate-spin"/> Inspiring others to shine</li>
+              <li className="flex items-center gap-3 hover:text-[#52898a] transition-colors hover:translate-x-2 duration-300"><Sparkles className="w-5 h-5 text-[#52898a] group-hover:animate-spin"/> Building quality relationships</li>
+              <li className="flex items-center gap-3 hover:text-[#52898a] transition-colors hover:translate-x-2 duration-300"><Sparkles className="w-5 h-5 text-[#52898a] group-hover:animate-spin"/> Simplifying challenges</li>
+              <li className="flex items-center gap-3 hover:text-[#52898a] transition-colors hover:translate-x-2 duration-300"><Sparkles className="w-5 h-5 text-[#52898a] group-hover:animate-spin"/> Delivering value</li>
+            </ul>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* VALUE PROPOSITION (Advanced Interactive Component) */}
+      <AdvancedValueProposition />
+
+      {/* STATS GRID */}
+      <section className="py-20 bg-white">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 px-6">
+          {statsData.map((stat, i) => (
+            <Reveal key={i} delay={i * 100}>
+              <Polaroid rotation={i % 2 === 0 ? "rotate-2" : "-rotate-2"} className="text-center flex flex-col items-center justify-center h-full min-h-[160px] group/stat hover:!bg-[#52898a] hover:!border-none transition-colors duration-500">
+                <span className="block font-cursive text-6xl text-[#52898a] mb-2 group-hover/stat:text-white transition-colors duration-500 group-hover/stat:scale-110 group-hover/stat:-translate-y-2">{stat.value}</span>
+                <span className="block font-calibri font-bold text-[#506060] text-sm uppercase tracking-wide group-hover/stat:text-white/90 transition-colors duration-500">{stat.label}</span>
+              </Polaroid>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* EXPERIENCE */}
+      <section id="experience" className="py-24 px-6 md:px-12 bg-[#f6eceb]">
+        <div className="max-w-6xl mx-auto">
+          <Reveal>
+            <h2 className="font-cursive text-6xl md:text-7xl text-[#52898a] text-center mb-16 drop-shadow-sm hover:scale-105 transition-transform cursor-default">Work Experience</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-3 gap-10">
+            {experienceData.map((job, idx) => (
+              <Reveal key={idx} delay={idx * 150}>
+                <Polaroid rotation={idx === 1 ? "-rotate-2" : "rotate-1"} className="flex flex-col h-full !p-6 !pb-12 group/job hover:!border-[#52898a]/30">
+                  <div className="bg-[#f6eceb] p-4 rounded-full inline-flex mb-6 w-fit shadow-inner group-hover/job:bg-[#52898a] group-hover/job:scale-110 group-hover/job:shadow-lg transition-all duration-300">
+                    {job.icon}
+                  </div>
+                  <h3 className="font-calibri text-2xl font-bold text-[#2f3e3e] mb-2 leading-tight group-hover/job:text-[#52898a] transition-colors">{job.role}</h3>
+                  <p className="font-calibri font-bold text-[#52898a] text-lg mb-4 group-hover/job:translate-x-1 transition-transform">{job.company}</p>
+                  <div className="bg-gray-100 px-4 py-1.5 rounded-full text-sm font-calibri font-bold text-gray-500 w-fit mb-6 border border-gray-200 group-hover/job:bg-[#52898a] group-hover/job:text-white transition-colors duration-300">
+                    {job.period}
+                  </div>
+                  <p className="font-calibri text-[#506060] text-[15px] leading-relaxed mt-auto">
+                    {job.details}
+                  </p>
+                </Polaroid>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* EDUCATION & CERTIFICATIONS */}
+      <section id="education" className="py-24 px-6 md:px-12 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <Reveal>
+            <h2 className="font-cursive text-6xl md:text-7xl text-[#52898a] text-center mb-16 drop-shadow-sm hover:scale-105 transition-transform cursor-default">Education</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-3 gap-10 mb-20">
+            {educationData.map((edu, idx) => (
+              <Reveal key={idx} delay={idx * 150}>
+                <Polaroid rotation={idx === 1 ? "rotate-2" : "-rotate-1"} className="flex flex-col h-full !p-6 !pb-10 bg-gray-50/50 group/edu">
+                  <h3 className="font-calibri text-xl font-bold text-[#2f3e3e] mb-3 leading-tight group-hover/edu:text-[#52898a] transition-colors">{edu.degree}</h3>
+                  <p className="font-calibri font-bold text-[#52898a] mb-4 group-hover/edu:translate-x-1 transition-transform">{edu.institution}</p>
+                  <div className="bg-white border border-gray-200 px-3 py-1 rounded-full text-xs font-calibri font-bold text-gray-500 w-fit mb-4 group-hover/edu:bg-[#52898a] group-hover/edu:text-white group-hover/edu:border-[#52898a] transition-colors duration-300">
+                    {edu.period}
+                  </div>
+                  {edu.details && (
+                    <p className="font-calibri text-[#506060] text-[15px] leading-relaxed mt-auto">
+                      {edu.details}
+                    </p>
+                  )}
+                </Polaroid>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal>
+            <h2 className="font-cursive text-6xl text-[#52898a] text-center mb-16 drop-shadow-sm mt-12 hover:scale-105 transition-transform cursor-default">Certifications</h2>
+          </Reveal>
+          <div className="grid md:grid-cols-3 gap-10">
+            {certificationsData.map((group, idx) => (
+              <Reveal key={idx} delay={idx * 100}>
+                <Polaroid rotation={idx === 1 ? "-rotate-1" : "rotate-1"} className="!p-6 !pb-8 text-left bg-gray-50/50 group/cert hover:!bg-white">
+                  <h4 className="font-calibri text-xl font-bold text-[#2f3e3e] mb-5 border-b border-gray-200 pb-3 flex items-center gap-2 group-hover/cert:border-[#52898a] transition-colors">
+                    <Layers className="w-5 h-5 text-[#52898a] group-hover/cert:scale-125 transition-transform duration-300" /> {group.category}
+                  </h4>
+                  <ul className="space-y-4">
+                    {group.certs.map((cert, i) => (
+                      <li key={i} className="font-calibri text-[#506060] text-[15px] flex items-start gap-3 hover:text-[#52898a] hover:translate-x-2 transition-all duration-300 cursor-pointer">
+                        <span className="text-[#52898a] mt-1 text-lg leading-none">•</span> {cert}
+                      </li>
+                    ))}
+                  </ul>
+                </Polaroid>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* LEADERSHIP, AWARDS & MENTORSHIP */}
+      <section className="py-24 px-6 md:px-12 bg-[#f6eceb]">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16">
+          
+          <div className="flex flex-col gap-16">
+            <Reveal>
+              <h2 className="font-cursive text-5xl text-[#52898a] mb-10 flex items-center gap-3 drop-shadow-sm hover:translate-x-2 transition-transform cursor-default">
+                <Award className="w-8 h-8 hover:scale-125 hover:rotate-12 transition-transform" /> Honours & Awards
+              </h2>
+              <div className="space-y-6">
+                {awardsData.map((award, idx) => (
+                  <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1 hover:border-[#52898a]/30 transition-all duration-300 cursor-pointer group">
+                    <h3 className="font-calibri text-lg font-bold text-[#2f3e3e] mb-2 group-hover:text-[#52898a] transition-colors">{award.title}</h3>
+                    <p className="font-calibri text-[15px] text-gray-500">{award.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <h2 className="font-cursive text-5xl text-[#52898a] mb-10 flex items-center gap-3 drop-shadow-sm hover:translate-x-2 transition-transform cursor-default">
+                <Users className="w-8 h-8 hover:scale-125 hover:-rotate-12 transition-transform" /> Volunteer Experience
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-6">
+                {communityData.map((item, idx) => (
+                  <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg hover:scale-[1.05] hover:-translate-y-2 hover:border-[#52898a]/30 transition-all duration-300 cursor-pointer group">
+                    <h3 className="font-calibri text-lg font-bold text-[#2f3e3e] mb-2 leading-tight group-hover:text-[#52898a] transition-colors">{item.role}</h3>
+                    <p className="font-calibri text-sm text-[#52898a] font-bold group-hover:translate-x-1 transition-transform">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+          
+          <div className="flex flex-col gap-16">
+            <Reveal>
+              <h2 className="font-cursive text-5xl text-[#52898a] mb-10 flex items-center gap-3 drop-shadow-sm hover:translate-x-2 transition-transform cursor-default">
+                <Quote className="w-8 h-8 hover:scale-125 transition-transform" /> Mentorship Impact
+              </h2>
+              <div className="space-y-10">
+                {mentorshipData.map((item, idx) => (
+                  <Polaroid key={idx} rotation={idx === 0 ? "rotate-2" : "-rotate-2"} className="!p-8 !pb-10 bg-white group/quote hover:!border-[#52898a]/20">
+                    <Quote className="w-8 h-8 text-[#52898a]/30 mb-4 group-hover/quote:text-[#52898a] group-hover/quote:scale-110 transition-all duration-500" />
+                    <p className="font-calibri text-[#2f3e3e] text-lg italic mb-6 leading-relaxed group-hover/quote:text-[#52898a] transition-colors duration-500">"{item.quote}"</p>
+                    <div className="border-t border-gray-100 pt-5 group-hover/quote:border-[#52898a]/20 transition-colors">
+                      <h4 className="font-calibri font-bold text-[#52898a] text-lg">{item.name}</h4>
+                      <p className="font-calibri text-sm text-gray-500 mt-1">{item.desc}</p>
+                    </div>
+                  </Polaroid>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <h2 className="font-cursive text-4xl text-[#52898a] mb-8 flex items-center gap-3 drop-shadow-sm hover:translate-x-2 transition-transform cursor-default">
+                <Headphones className="w-7 h-7 hover:scale-125 hover:rotate-12 transition-transform" /> Podcasts & Hobbies
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {["Ultimate Partner", "The AI daily brief", "Think Fast Talk Smart", "Hidden Brain", "Weight lifting", "Cricket & Soccer"].map((item, i) => (
+                  <span key={i} className="bg-white border border-[#52898a]/20 text-[#52898a] px-5 py-2.5 rounded-full font-calibri font-bold text-sm shadow-sm hover:shadow-md hover:-translate-y-1 hover:bg-[#52898a] hover:text-white transition-all cursor-pointer">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+
+        </div>
+      </section>
+
+      {/* INTERACTIVE AI SECTIONS */}
+      <PrasheenAIAssistant />
+      <RecruiterMode />
+      <CloudStrategyArchitect />
+
+      {/* FOOTER & CONTACT */}
+      <footer id="contact" className="bg-[#52898a] text-white pt-24 pb-12 px-6 md:px-12 font-calibri">
+        <Reveal className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-16 mb-16 border-b border-white/20 pb-16">
+          <div className="md:w-1/2">
+            <h2 className="font-cursive text-6xl md:text-7xl mb-6 leading-tight drop-shadow-sm hover:scale-[1.02] origin-left transition-transform duration-500 cursor-default">Let's connect & <br/> grow together.</h2>
+            <p className="text-lg text-white/90 mb-10 max-w-sm leading-relaxed hover:text-white transition-colors cursor-default">
+              I am always open to discussing cloud strategies, partner ecosystems, or mentoring opportunities.
+            </p>
+            <div className="flex gap-5">
+              <a href="mailto:prasheen.dehda01@gmail.com" className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-[#52898a] hover:scale-110 hover:shadow-xl active:scale-95 transition-all">
+                <Mail className="w-6 h-6" />
+              </a>
+              <a href="tel:+447440091021" className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-[#52898a] hover:scale-110 hover:shadow-xl active:scale-95 transition-all">
+                <Phone className="w-6 h-6" />
+              </a>
+              <a href="#" className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-[#52898a] hover:scale-110 hover:shadow-xl active:scale-95 transition-all">
+                <Linkedin className="w-6 h-6" />
+              </a>
+            </div>
+          </div>
+
+          <div className="md:w-1/2 bg-white rounded-[2rem] p-8 md:p-10 shadow-2xl text-[#2f3e3e] hover:shadow-[0_30px_60px_rgba(0,0,0,0.3)] hover:-translate-y-2 transition-all duration-500 border border-transparent hover:border-[#52898a]/20">
+            <h3 className="font-bold text-3xl mb-8 text-[#52898a]">Send a message</h3>
+            <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
+              <input type="text" placeholder="Your Name" className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 focus:outline-none focus:border-[#52898a] focus:ring-4 focus:ring-[#52898a]/20 transition-all hover:bg-white" required />
+              <input type="email" placeholder="Your Email" className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 focus:outline-none focus:border-[#52898a] focus:ring-4 focus:ring-[#52898a]/20 transition-all hover:bg-white" required />
+              <textarea placeholder="How can I help you?" rows="4" className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 focus:outline-none focus:border-[#52898a] focus:ring-4 focus:ring-[#52898a]/20 resize-none transition-all hover:bg-white" required></textarea>
+              <button type="submit" className="bg-[#52898a] text-white rounded-full py-4 font-bold text-lg hover:bg-[#3f6d6e] hover:shadow-lg hover:-translate-y-1 hover:ring-4 hover:ring-[#3f6d6e]/40 active:scale-95 transition-all mt-2">
+                Send Message
+              </button>
+            </form>
+          </div>
+        </Reveal>
+
+        <div className="max-w-6xl mx-auto text-center text-sm font-bold text-white/70">
+          <p className="hover:text-white transition-colors cursor-default">© {new Date().getFullYear()} Prasheen Dehda. Designed with empathy.</p>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
